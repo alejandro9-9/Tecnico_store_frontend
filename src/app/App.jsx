@@ -4,6 +4,8 @@ import ClientView from '../features/chat/ClientView.jsx'
 import CatalogView from '../features/catalog/CatalogView.jsx'
 import TechnicianView from '../features/technician/TechnicianView.jsx'
 import AdminView from '../features/admin/AdminView.jsx'
+import ReportsView from '../features/reports/ReportsView.jsx'
+import InventoryView from '../features/inventario/inventoryView.jsx'
 import MyAppointments from '../features/chat/MyAppointments.jsx'
 import AccountDialog from '../components/auth/AccountDialog.jsx'
 import { useFeedback } from '../components/common/FeedbackPopup.jsx'
@@ -77,7 +79,7 @@ export default function App() {
   }, [account?.id])
 
   useEffect(() => {
-    const allowedPages = account?.role === 'admin' ? ['admin']
+    const allowedPages = account?.role === 'admin' ? ['admin', 'reports', 'inventory']
       : account?.role === 'staff' ? ['staff']
         : account?.role === 'client' ? ['client', 'catalog', 'my-appointments'] : ['client', 'catalog']
     if (!allowedPages.includes(page)) setPage(rolePage(account?.role))
@@ -183,8 +185,7 @@ export default function App() {
         <img src="/tecfast-logo.svg" alt="TecFast · Reparación móvil" />
       </a>
       <nav className="main-nav" aria-label="Navegación principal">
-        {(account?.role === 'admin' ? [{ id: 'admin', label: 'Panel del taller', icon: '▦' }]
-          : account?.role === 'staff' ? [{ id: 'staff', label: 'Área técnica', icon: '⌁' }]
+{(account?.role === 'admin' ? [{ id: 'admin', label: 'Panel del taller', icon: '▦' }, { id: 'reports', label: 'Reportes', icon: '▥' }, { id: 'inventory', label: 'Inventario', icon: '▤' }]          : account?.role === 'staff' ? [{ id: 'staff', label: 'Área técnica', icon: '⌁' }]
             : [{ id: 'client', label: 'Cotizar reparación', icon: '✳' },
               { id: 'catalog', label: 'Catálogo y modelos', icon: '☰' },
               ...(account?.role === 'client' ? [{ id: 'my-appointments', label: 'Mis citas', icon: '▤' }] : [])]).map(item => <button key={item.id} className={`nav-link ${page === item.id ? 'active' : ''}`} onClick={() => setPage(item.id)}>
@@ -203,6 +204,8 @@ export default function App() {
       {page === 'my-appointments' && account?.role === 'client' && <MyAppointments token={token} refreshKey={claimStatus} />}
       {page === 'staff' && account?.role === 'staff' && <TechnicianView account={account} accountToken={token} onAccountLogout={signOut} />}
       {page === 'admin' && account?.role === 'admin' && <AdminView account={account} accountToken={token} onAccountLogout={signOut} onUserChanged={handleUserChanged} />}
+      {page === 'reports' && account?.role === 'admin' && <ReportsView />}
+      {page === 'inventory' && account?.role === 'admin' && <InventoryView />}
     </main>
     <footer className="footer flex items-center justify-between"><img src="/tecfast-logo.svg" alt="TecFast · Reparación móvil" /><span>{account?.role === 'admin' || account?.role === 'staff' ? 'Gestión del taller TecFast' : 'Precios sujetos a diagnóstico del técnico'}</span></footer>
     {loginMode && <AccountDialog initialMode={loginMode} onClose={() => setLoginMode(null)} onLogin={handleLogin} />}
